@@ -117,7 +117,7 @@ maikadai-website/
 
 ```bash
 # クローン
-git clone https://github.com/Smilekun-byte/-.git
+git clone https://github.com/Smilekun-byte/maikadai-website.git
 cd maikadai-website
 
 # Python 3
@@ -166,7 +166,7 @@ for f in os.listdir('screenshots'):
 ## 関連リポジトリ
 
 - **アプリ本体**: [github.com/Smilekun-byte/maikadai](https://github.com/Smilekun-byte/maikadai)
-- **このサイト**: [github.com/Smilekun-byte/-](https://github.com/Smilekun-byte/-)
+- **このサイト**: [github.com/Smilekun-byte/maikadai-website](https://github.com/Smilekun-byte/maikadai-website)
 
 ---
 
