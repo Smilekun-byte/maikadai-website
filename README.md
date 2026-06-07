@@ -180,7 +180,11 @@ for f in os.listdir('screenshots'):
 
 ## ライセンス
 
-[MIT License](LICENSE) © 2026
+## License
 
-- サイトのデザイン・コード：MIT
-- アプリのスクリーンショット：マイ課題プロジェクトの一部としてMIT
+マイ課題 is licensed under [AGPL-3.0](LICENSE).
+
+If you would like to use this code in a proprietary product,
+please contact us for a commercial license.
+
+📩 Instagram DM: [@maikadai](https://www.instagram.com/maikadai)

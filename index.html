@@ -68,13 +68,11 @@ nav.scrolled {
   background: rgba(255,255,255,0.94);
   backdrop-filter: saturate(180%) blur(48px);
   -webkit-backdrop-filter: saturate(180%) blur(48px);
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0; visibility: hidden;
-  transition: opacity 0.35s ease, visibility 0.35s ease;
+  display: none; align-items: center; justify-content: center;
+  opacity: 0;
+  transition: opacity 0.35s ease;
 }
-.menu-overlay.open {
-  opacity: 1; visibility: visible;
-}
+.menu-overlay.open { display: flex; opacity: 1; }
 .menu-panel {
   text-align: center;
   display: flex; flex-direction: column; align-items: center;
@@ -385,7 +383,7 @@ footer { background: var(--bg); padding: 24px; }
     <p class="hero-sub">Moodleの締切を、もう見逃さない。</p>
     <div class="hero-cta">
       <a href="#" class="btn btn-primary">App Store</a>
-      <a href="#" class="btn btn-secondary">詳しく</a>
+      <a href="#" class="btn btn-secondary">Test Flight</a>
     </div>
   </div>
   <div class="hero-phone">
@@ -519,7 +517,7 @@ footer { background: var(--bg); padding: 24px; }
   <p class="cta-sub">完全無料 ・ 広告なし ・ オープンソース</p>
   <div class="cta-buttons">
     <a href="#" class="btn btn-primary">App Store</a>
-    <a href="#" class="btn btn-secondary">GitHub</a>
+    <a href="https://github.com/Smilekun-byte/maikadai-website" class="btn btn-secondary">GitHub</a>
   </div>
 </section>
 
@@ -527,8 +525,8 @@ footer { background: var(--bg); padding: 24px; }
   <div class="footer-inner">
     <a href="#">マイ課題 © 2026</a>
     <a href="#">プライバシー</a>
-    <a href="#">利用規約</a>
-    <a href="#">GitHub</a>
+    <a href="terms_of_service.html">利用規約</a>
+    <a href="https://github.com/Smilekun-byte/maikadai-website">GitHub</a>
     <a href="support.html">お問い合わせ</a>
     <a href="https://www.instagram.com/maikadai" target="_blank" rel="noopener" aria-label="Instagram" style="display:inline-flex;align-items:center;">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r=".8"/></svg>
@@ -565,6 +563,8 @@ const menuItems = menuOverlay.querySelectorAll('.menu-item[href]');
 const body = document.body;
 
 function openMenu() {
+  menuOverlay.style.display = 'flex';
+  menuOverlay.offsetHeight; // 強制リフローでtransitionを有効化
   menuOverlay.classList.add('open');
   menuOverlay.setAttribute('aria-hidden', 'false');
   menuToggle.textContent = '閉じる';
@@ -575,6 +575,12 @@ function closeMenu() {
   menuOverlay.setAttribute('aria-hidden', 'true');
   menuToggle.textContent = 'メニュー';
   body.style.overflow = '';
+  menuOverlay.addEventListener('transitionend', function hide() {
+    menuOverlay.removeEventListener('transitionend', hide);
+    if (!menuOverlay.classList.contains('open')) {
+      menuOverlay.style.display = 'none';
+    }
+  });
 }
 
 menuToggle.addEventListener('click', () => {
