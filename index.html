@@ -350,6 +350,46 @@ footer { background: var(--bg); padding: 24px; }
   .problem, .widgets, .privacy, .cta { padding: 100px 20px; }
   .hero { padding: 80px 20px 40px; }
 }
+
+/* 技育博バナー */
+.gihaku-banner {
+  position: fixed; top: -120px; left: 0; right: 0; z-index: 300;
+  padding: 14px 28px;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  transition: top 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+}
+.gihaku-banner.show { top: 0; }
+.gihaku-banner-inner {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; color: var(--ink-soft); font-weight: 400;
+  letter-spacing: -0.005em;
+}
+.gihaku-banner-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0;
+}
+.gihaku-banner-link {
+  color: var(--accent); font-weight: 500; text-decoration: none;
+  white-space: nowrap;
+}
+.gihaku-banner-link:hover { opacity: 0.7; }
+.gihaku-banner-close {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: none; background: rgba(0,0,0,0.04);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--ink-soft); font-size: 14px; flex-shrink: 0;
+  transition: background 0.2s;
+}
+.gihaku-banner-close:hover { background: rgba(0,0,0,0.1); }
+@media (max-width: 600px) {
+  .gihaku-banner { padding: 12px 16px; }
+  .gihaku-banner-inner { font-size: 13px; gap: 8px; }
+}
 </style>
 </head>
 <body>
@@ -361,6 +401,14 @@ footer { background: var(--bg); padding: 24px; }
   </div>
   <div class="nav-right" id="menu-toggle" role="button" tabindex="0">メニュー</div>
 </nav>
+  <div class="gihaku-banner" id="gihaku-banner">
+    <div class="gihaku-banner-inner">
+      <span class="gihaku-banner-dot"></span>
+      技育博の展示ページを公開しました
+      <a href="gihaku/" class="gihaku-banner-link">見てみる →</a>
+    </div>
+    <button class="gihaku-banner-close" id="gihaku-banner-close" aria-label="閉じる">&times;</button>
+  </div>
 
 <!-- メニューオーバーレイ -->
 <div class="menu-overlay" id="menu-overlay" aria-hidden="true">
@@ -605,6 +653,20 @@ menuItems.forEach(item => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && menuOverlay.classList.contains('open')) closeMenu();
 });
+
+/* 技育博バナー */
+(function() {
+  var banner = document.getElementById("gihaku-banner");
+  var close = document.getElementById("gihaku-banner-close");
+  if (!banner || !close) return;
+  setTimeout(function() { banner.classList.add("show"); }, 1200);
+  close.addEventListener("click", function() {
+    banner.classList.remove("show");
+  });
+  setTimeout(function() {
+    if (banner.classList.contains("show")) banner.classList.remove("show");
+  }, 10000);
+})();
 </script>
 
 </body>
