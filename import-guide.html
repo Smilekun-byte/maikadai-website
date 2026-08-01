@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moodle 課題インポート ガイド — マイ課題</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --card-bg: #ffffff;
+  --text: #1d1d1f;
+  --text-soft: #6e6e73;
+  --accent: #007AFF;
+  --accent-soft: #E8F1FD;
+  --line: #d2d2d7;
+  --shadow: 0 4px 12px rgba(0,0,0,0.08);
+  --privacy-bg: #f2fbf5;
+  --privacy-border: #c3e8cc;
+  --privacy-text: #2d6a3f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --card-bg: #1C1C1E;
+    --text: #f5f5f7;
+    --text-soft: #98989d;
+    --accent: #0A84FF;
+    --accent-soft: #1a2a3a;
+    --line: #38383a;
+    --shadow: 0 4px 12px rgba(0,0,0,0.4);
+    --privacy-bg: #1a2a1e;
+    --privacy-border: #2d5a35;
+    --privacy-text: #6db87d;
+  }
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  display: flex; justify-content: center;
+  min-height: 100vh;
+}
+
+.container {
+  width: 100%; max-width: 430px;
+  padding: 24px 20px 48px;
+}
+
+/* ヘッダー */
+.header {
+  text-align: center; margin-bottom: 32px;
+}
+.header h1 {
+  font-size: 26px; font-weight: 700;
+  letter-spacing: -0.01em; margin-bottom: 8px;
+}
+.header p {
+  font-size: 15px; color: var(--text-soft);
+  letter-spacing: -0.005em;
+}
+
+/* ステップカード領域 */
+.cards-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+.cards {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 0;
+}
+.cards::-webkit-scrollbar { display: none; }
+
+.card {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 20px 16px 24px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* ステップ番号ラベル */
+.step-label {
+  display: inline-block;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 4px 14px; border-radius: 20px;
+  margin-bottom: 16px;
+}
+
+/* スクリーンショット領域 */
+.screenshot-wrap {
+  position: relative;
+  width: 100%; max-width: 340px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  /* アスペクト比は画像によるため auto */
+}
+.screenshot-wrap img {
+  width: 100%; height: auto; display: block;
+  border-radius: 14px;
+}
+
+/* 指矢印オーバーレイ */
+.finger-pointer {
+  position: absolute;
+  z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  animation: float 1.6s ease-in-out infinite;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.25));
+}
+.finger-svg {
+  width: 36px; height: 36px;
+}
+
+/* 各ステップの矢印位置（screenshot-wrap 基準） */
+.step-1 .finger-pointer { bottom: 18%; left: 50%; transform: translateX(-50%); }
+.step-2 .finger-pointer { top: 42%; left: 50%; transform: translateX(-50%); }
+.step-3 .finger-pointer { top: 58%; left: 50%; transform: translateX(-50%); }
+.step-4 .finger-pointer { bottom: 14%; left: 50%; transform: translateX(-50%); }
+.step-5 .finger-pointer { top: 62%; left: 50%; transform: translateX(-50%); }
+
+/* CSS keyframes で上書きするため transform は animation に任せる */
+@keyframes float {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -10px; }
+}
+
+/* 説明テキスト */
+.step-text {
+  text-align: center;
+  font-size: 15px; font-weight: 500;
+  color: var(--text);
+  line-height: 1.5;
+  max-width: 300px;
+  letter-spacing: -0.005em;
+}
+.step-text .emphasis {
+  display: block; margin-top: 8px;
+  font-size: 14px; color: var(--accent);
+  font-weight: 600;
+}
+
+/* ナビゲーション */
+.nav-row {
+  display: flex; align-items: center; justify-content: center;
+  gap: 24px; margin-bottom: 24px;
+}
+.nav-arrow {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card-bg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+  font-size: 16px; color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.nav-arrow:active { background: var(--accent-soft); }
+.nav-arrow.disabled { opacity: 0.25; pointer-events: none; }
+
+/* ドットインジケーター */
+.dots {
+  display: flex; gap: 8px; align-items: center;
+}
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: background 0.3s, transform 0.3s;
+}
+.dot.active {
+  background: var(--accent);
+  transform: scale(1.35);
+}
+
+/* プライバシーカード */
+.privacy-card {
+  background: var(--privacy-bg);
+  border: 1px solid var(--privacy-border);
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+  margin-top: 8px;
+}
+.privacy-icon {
+  font-size: 24px; margin-bottom: 8px;
+}
+.privacy-card h3 {
+  font-size: 16px; font-weight: 600;
+  color: var(--privacy-text);
+  margin-bottom: 8px;
+}
+.privacy-card p {
+  font-size: 13px; color: var(--privacy-text);
+  line-height: 1.7; opacity: 0.85;
+}
+
+/* フッター */
+.footer-note {
+  text-align: center; margin-top: 24px;
+  font-size: 12px; color: var(--text-soft);
+}
+
+/* 非アクティブ時は指矢印を止める */
+.card:not([data-active]) .finger-pointer {
+  animation-play-state: paused;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ヘッダー -->
+  <div class="header">
+    <h1>Moodle 課題インポート ガイド</h1>
+    <p>たった5ステップで、課題を自動取得しましょう！</p>
+  </div>
+
+  <!-- カードスライダー -->
+  <div class="cards-wrapper">
+    <div class="cards" id="cards">
+
+      <!-- Step 1 -->
+      <div class="card step-1" data-index="0" data-active>
+        <span class="step-label">STEP 1 / 5</span>
+        <div class="screenshot-wrap">
+          <img src="IMG_0560.jpg" alt="Moodleカレンダー月表示">
+          <div class="finger-pointer">
+            <svg class="finger-svg" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="14" r="12" fill="rgba(128,128,128,0.55)"/>
+              <path d="M14 12l4-4 4 4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="18" cy="30" r="2" fill="rgba(128,128,128,0.4)"/>
+            </svg>
+          </div>
+        </div>
+        <p class="step-text">Moodleのカレンダーページ下部のリンクをタップ</p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="card step-2" data-index="1">
+        <span class="step-label">STEP 2 / 5</span>
+        <div class="screenshot-wrap">
+          <img src="IMG_0561.jpg" alt="インポート/エクスポート選択">
+          <div class="finger-pointer">
+            <svg class="finger-svg" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="14" r="12" fill="rgba(128,128,128,0.55)"/>
+              <path d="M14 12l4-4 4 4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="18" cy="30" r="2" fill="rgba(128,128,128,0.4)"/>
+            </svg>
+          </div>
+        </div>
+        <p class="step-text">エクスポートをタップ</p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="card step-3" data-index="2">
+        <span class="step-label">STEP 3 / 5</span>
+        <div class="screenshot-wrap">
+          <img src="IMG_0569.jpg" alt="エクスポート設定">
+          <div class="finger-pointer">
+            <svg class="finger-svg" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="14" r="12" fill="rgba(128,128,128,0.55)"/>
+              <path d="M14 12l4-4 4 4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="18" cy="30" r="2" fill="rgba(128,128,128,0.4)"/>
+            </svg>
+          </div>
+        </div>
+        <p class="step-text">すべてのイベント・カスタム範囲を選択し、「カレンダーURLを取得する」をタップ</p>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="card step-4" data-index="3">
+        <span class="step-label">STEP 4 / 5</span>
+        <div class="screenshot-wrap">
+          <img src="IMG_0570.jpg" alt="URL表示画面">
+          <div class="finger-pointer">
+            <svg class="finger-svg" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="14" r="12" fill="rgba(128,128,128,0.55)"/>
+              <path d="M14 12l4-4 4 4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="18" cy="30" r="2" fill="rgba(128,128,128,0.4)"/>
+            </svg>
+          </div>
+        </div>
+        <p class="step-text">表示されたURLをコピー</p>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="card step-5" data-index="4">
+        <span class="step-label">STEP 5 / 5</span>
+        <div class="screenshot-wrap">
+          <img src="IMG_0571.jpg" alt="マイ課題アプリ Moodle連携画面">
+          <div class="finger-pointer">
+            <svg class="finger-svg" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="14" r="12" fill="rgba(128,128,128,0.55)"/>
+              <path d="M14 12l4-4 4 4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="18" cy="30" r="2" fill="rgba(128,128,128,0.4)"/>
+            </svg>
+          </div>
+        </div>
+        <p class="step-text">
+          アプリに戻り、コピーしたURLを貼り付けて保存
+          <span class="emphasis">✨ 一度だけでOK！自動で課題が更新されます</span>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ナビゲーション -->
+  <div class="nav-row">
+    <button class="nav-arrow disabled" id="prevBtn" aria-label="前のステップ">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="dots" id="dots">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+    <button class="nav-arrow" id="nextBtn" aria-label="次のステップ">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <!-- プライバシーカード -->
+  <div class="privacy-card">
+    <div class="privacy-icon">🔒</div>
+    <h3>プライバシーについて</h3>
+    <p>iCal URLには課題の日時・タイトルのみ含まれ、成績やパスワードなどの個人情報は一切含まれません。URLはお使いの端末内（iOS Keychain）に暗号化して保存され、外部サーバーには送信されません。</p>
+  </div>
+
+  <!-- フッター -->
+  <p class="footer-note">マイ課題 — Moodleの締切を、もう見逃さない。</p>
+
+</div>
+
+<script>
+(function () {
+  const cardsEl = document.getElementById('cards');
+  const cards = cardsEl.querySelectorAll('.card');
+  const dots = document.querySelectorAll('#dots .dot');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const total = cards.length;
+  let current = 0;
+
+  function updateUI(index) {
+    current = index;
+    /* ドット */
+    dots.forEach((d, i) => d.classList.toggle('active', i === index));
+    /* 矢印ボタン */
+    prevBtn.classList.toggle('disabled', index === 0);
+    nextBtn.classList.toggle('disabled', index === total - 1);
+    /* アクティブカード */
+    cards.forEach((c, i) => {
+      if (i === index) c.setAttribute('data-active', '');
+      else c.removeAttribute('data-active');
+    });
+  }
+
+  function scrollTo(index) {
+    if (index < 0 || index >= total) return;
+    cards[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+  }
+
+  /* スクロール終了検出 → dot 更新 */
+  let scrollTimer;
+  cardsEl.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const sw = cardsEl.offsetWidth;
+      const idx = Math.round(cardsEl.scrollLeft / sw);
+      if (idx !== current) updateUI(idx);
+    }, 80);
+  });
+
+  /* 矢印ボタン */
+  prevBtn.addEventListener('click', () => { if (current > 0) scrollTo(current - 1); });
+  nextBtn.addEventListener('click', () => { if (current < total - 1) scrollTo(current + 1); });
+
+  /* ドットタップ */
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => scrollTo(i));
+  });
+  dots.forEach((dot, i) => {
+    dot.style.cursor = 'pointer';
+  });
+
+  /* キーボード操作 */
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' && current > 0) scrollTo(current - 1);
+    if (e.key === 'ArrowRight' && current < total - 1) scrollTo(current + 1);
+  });
+
+  updateUI(0);
+})();
+</script>
+
+</body>
+</html>
